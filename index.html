@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오디언스 · CRM 콘솔 (과제용 프로토타입)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+
+:root{
+  --bg:#f5f6f8;--panel:#fff;--line:#e4e7eb;--line2:#eef0f3;
+  --t1:#191c21;--t2:#4e5562;--t3:#8a919c;
+  --pri:#2f6fed;--pri-bg:#eef3fe;--pri-dk:#2459c9;
+  --red:#d6453d;--red-bg:#fdf1f0;--amber:#b7791f;--amber-bg:#fdf6e7;--green:#1f8a5b;--green-bg:#ecf7f1;
+  --r:6px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:13px;color:var(--t1);background:var(--bg);letter-spacing:-.1px;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{height:48px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 16px;gap:14px;position:sticky;top:0;z-index:20}
+.mark{width:22px;height:22px;border-radius:5px;background:var(--t1);display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px}
+.ws{display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--line);border-radius:var(--r);color:var(--t2)}
+.ws b{color:var(--t1);font-weight:600}
+.top .sp{flex:1}
+.avatar{width:26px;height:26px;border-radius:50%;background:#dfe3e8;display:grid;place-items:center;font-size:11px;color:var(--t2)}
+.shell{display:flex;min-height:calc(100vh - 48px)}
+.side{width:208px;background:#fff;border-right:1px solid var(--line);padding:10px 8px;flex-shrink:0}
+.side a{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:var(--r);color:var(--t2);text-decoration:none;margin-bottom:1px}
+.side a:hover{background:var(--bg)}
+.side a.on{background:var(--pri-bg);color:var(--pri);font-weight:600}
+.side a.off{color:var(--t3);pointer-events:none}
+.side svg{width:16px;height:16px;flex-shrink:0}
+.side .sec{font-size:11px;color:var(--t3);padding:14px 10px 4px}
+.content{flex:1;min-width:0;padding:20px 24px 90px}
+.crumb{color:var(--t3);margin-bottom:6px}
+.crumb a{color:var(--t3);text-decoration:none}
+.phead{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.phead h1{font-size:19px;font-weight:700;margin:0}
+.phead .sp{flex:1}
+.btn{height:32px;padding:0 12px;border-radius:var(--r);border:1px solid var(--line);background:#fff;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#fafbfc}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri-dk)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{height:26px;padding:0 8px;font-size:12px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box-h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line2);font-weight:600}
+.box-h .sub{font-weight:400;color:var(--t3);font-size:12px}
+.box-b{padding:12px 14px}
+.muted{color:var(--t3)}
+.t2{color:var(--t2)}
+.num{font-variant-numeric:tabular-nums}
+table.tb{width:100%;border-collapse:collapse}
+.tb th{font-weight:500;color:var(--t3);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);background:#fafbfc;font-size:12px}
+.tb td{padding:10px 12px;border-bottom:1px solid var(--line2)}
+.tb tr:last-child td{border-bottom:none}
+.tb tbody tr:hover td{background:#fafbfc}
+.r{text-align:right}
+.tag{display:inline-block;padding:1px 7px;border-radius:4px;font-size:11.5px;font-weight:500;background:#f0f2f5;color:var(--t2)}
+.tag.g{background:var(--green-bg);color:var(--green)}
+.tag.a{background:var(--amber-bg);color:var(--amber)}
+.tag.b{background:var(--pri-bg);color:var(--pri)}
+.tabs{display:flex;gap:16px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tabs span{padding:8px 0;color:var(--t3);cursor:default}
+.tabs span.on{color:var(--t1);font-weight:600;box-shadow:inset 0 -2px 0 var(--t1)}
+.search{height:32px;border:1px solid var(--line);border-radius:var(--r);padding:0 10px;width:220px;background:#fff}
+.banner{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--r);margin-bottom:12px;border:1px solid}
+.banner.info{background:var(--pri-bg);border-color:#d6e2fc;color:#23439a}
+.banner.warn{background:var(--amber-bg);border-color:#f1dfb5;color:#7a5410}
+.banner.err{background:var(--red-bg);border-color:#f5cfcc;color:#9c2b25}
+/* builder */
+.bwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.namein{font-size:19px;font-weight:700;border:1px solid transparent;border-radius:var(--r);padding:2px 6px;margin-left:-7px;width:360px;background:transparent}
+.namein:hover{border-color:var(--line)}
+.namein:focus{outline:none;border-color:var(--pri);background:#fff}
+.rowc{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:#fff;flex-wrap:wrap}
+.rowc.bad{border-color:var(--red);background:var(--red-bg)}
+.rowc .kind{font-size:11px;color:var(--t3);width:58px;flex-shrink:0}
+.rowc input[type=number],.rowc select{height:26px;border:1px solid var(--line);border-radius:4px;padding:0 6px;background:#fff}
+.rowc input[type=number]{width:72px}
+.rowc .run{margin-left:auto;color:var(--t3);font-size:12px;white-space:nowrap}
+.rowc .del{border:none;background:none;color:var(--t3);width:22px;height:22px;border-radius:4px}
+.rowc .del:hover{background:var(--bg);color:var(--t1)}
+.conn{font-size:11px;font-weight:600;color:var(--t3);padding:4px 0 4px 10px}
+.info{position:relative;display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid #c3c8d0;color:var(--t3);font-size:10px;font-weight:700;cursor:help}
+.info .tip{display:none;position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:260px;background:#22262d;color:#f1f3f5;font-weight:400;font-size:12px;line-height:1.5;padding:8px 10px;border-radius:6px;z-index:30}
+.info:hover .tip{display:block}
+.addbar{position:relative;margin-top:10px}
+.menu{position:absolute;top:34px;left:0;width:300px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(20,24,31,.12);padding:6px;z-index:25}
+.menu .mh{font-size:11px;color:var(--t3);padding:8px 8px 4px}
+.menu button{display:block;width:100%;text-align:left;border:none;background:none;padding:7px 8px;border-radius:4px}
+.menu button:hover{background:var(--bg)}
+.menu button:disabled{color:var(--t3);cursor:default;background:none}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:6px 0}
+.chk input{margin-top:2px}
+/* right panel */
+.rp{position:sticky;top:64px;display:flex;flex-direction:column;gap:12px}
+.bignum{font-size:26px;font-weight:700;letter-spacing:-.5px}
+.fn{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line2)}
+.fn:last-child{border-bottom:none}
+.fn .lb{color:var(--t2)}
+.fn .dv{font-size:11.5px;color:var(--t3);grid-column:1/-1}
+.fn.final .lb,.fn.final .num{font-weight:700;color:var(--t1)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg button{border:none;background:#fff;padding:4px 10px;font-size:12px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--t1);color:#fff}
+.opt{display:grid;grid-template-columns:16px 40px 1fr auto;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:var(--r);margin-bottom:5px;cursor:pointer}
+.opt.on{border-color:var(--pri);background:var(--pri-bg)}
+.opt.dis{cursor:not-allowed;color:var(--t3);background:#fafbfc}
+.radio{width:12px;height:12px;border-radius:50%;border:1.5px solid #b8bec7}
+.opt.on .radio{border:4px solid var(--pri)}
+details summary{cursor:pointer;color:var(--t2);list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸ ";color:var(--t3)}
+details[open] summary::before{content:"▾ "}
+.sum{background:#f8f9fb;border:1px solid var(--line2);border-radius:var(--r);padding:10px;line-height:1.6}
+.actionbar{position:fixed;left:208px;right:0;bottom:0;height:56px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 24px;z-index:15}
+.actionbar .sp{flex:1}
+.modal-bg{position:fixed;inset:0;background:rgba(18,21,26,.45);display:grid;place-items:center;z-index:50}
+.modal{width:560px;max-width:calc(100vw - 32px);max-height:calc(100vh - 60px);overflow:auto;background:#fff;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.modal .mhd{padding:16px 18px 6px;font-size:16px;font-weight:700}
+.modal .mbd{padding:6px 18px 12px}
+.modal .mft{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line2)}
+.tpls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tpl{border:1px solid var(--line);border-radius:8px;padding:10px 12px;text-align:left;background:#fff}
+.tpl:hover{border-color:var(--pri)}
+.tpl b{display:block;margin-bottom:2px}
+.tpl span{color:var(--t3);font-size:12px}
+.toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:#22262d;color:#fff;padding:9px 14px;border-radius:6px;z-index:60}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line2)}
+.kpi div{padding:12px 14px;border-right:1px solid var(--line2)}
+.kpi div:last-child{border-right:none}
+.kpi small{display:block;color:var(--t3);margin-bottom:2px}
+.kpi b{font-size:18px}
+/* 시연 가이드 (제품 화면 아님) */
+.guide{position:fixed;left:8px;bottom:8px;width:192px;background:#1d2127;color:#d7dbe1;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:40;font-size:12px}
+.guide .gh{display:flex;align-items:center;padding:8px 10px;border-bottom:1px solid #2f343c;gap:6px}
+.guide .gh b{color:#fff;font-size:12.5px}
+.guide .gh .sp{flex:1}
+.guide .gh button{background:none;border:1px solid #3a4049;color:#c5cad1;border-radius:4px;font-size:11px;padding:2px 6px}
+.guide .gb{padding:8px 10px;max-height:calc(100vh - 360px);overflow:auto}
+.guide .now{background:#2a3039;border-radius:6px;padding:8px 10px;color:#fff;line-height:1.55;margin-bottom:8px}
+.guide ol{margin:0 0 6px;padding-left:16px;line-height:1.55;color:#9aa1ab}
+.guide ol li.cur{color:#fff;font-weight:600}
+.guide ol li.done{color:#6d7480;text-decoration:line-through}
+.guide .row{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.guide select{background:#2a3039;border:1px solid #3a4049;color:#e1e4e8;border-radius:4px;font-size:11.5px;padding:2px 4px}
+.guide .sc button{background:#2a3039;border:1px solid #3a4049;color:#e1e4e8;border-radius:4px;font-size:11.5px;padding:3px 7px}
+.guide.min .gb{display:none}
+.hl{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--pri)!important;border-radius:6px;transition:box-shadow .2s}
+@media(max-width:1100px){.bwrap{grid-template-columns:1fr}.rp{position:static}}
+@media(max-width:760px){.side{display:none}.actionbar{left:0}.content{padding:14px 12px 90px}.namein{width:100%}.kpi{grid-template-columns:1fr 1fr}.guide{width:calc(100vw - 24px)}}
+.cfm{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 12px;align-items:start}
+.cfm .k{font-size:12px;color:var(--t3);padding-top:11px}
+@media(max-width:760px){.cfm{grid-template-columns:1fr;gap:4px}.cfm .k{padding-top:6px}}
+@media(max-width:760px){.guide{bottom:64px}.content{padding-bottom:130px}}
+.guide .gcnt{font-size:11px;color:#7fd1a8;font-weight:600;margin-left:4px}
+.guide .gbar{height:3px;background:#2f343c}
+.guide .gbar i{display:block;height:100%;width:0;background:#3fb27f;transition:width .4s ease}
+.guide .now .lbl{display:block;font-size:10.5px;font-weight:700;color:#8fb0ff;margin-bottom:3px}
+.guide ol{list-style:none;padding:0;margin:0 0 6px;line-height:1.45;color:#aab1bb}
+.guide ol li{display:flex;gap:7px;align-items:flex-start;padding:4px 6px;border-radius:6px;margin-bottom:1px}
+.guide ol li .mk{flex:0 0 16px;height:16px;margin-top:1px;border-radius:50%;border:1px solid #555c67;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;color:#8a919c;transition:background .25s,border-color .25s}
+.guide ol li.done{color:#737a85;text-decoration:none}
+.guide ol li.done .mk{background:#3fb27f;border-color:#3fb27f;color:#fff;font-size:10px}
+.guide ol li.cur{background:#2b3a57;color:#fff;font-weight:600}
+.guide ol li.cur .mk{background:#3b5bdb;border-color:#3b5bdb;color:#fff}
+body{word-break:keep-all;overflow-wrap:break-word}
+@media(max-width:760px){.tb:not(#gcTable) th:nth-child(2),.tb:not(#gcTable) td:nth-child(2),.tb:not(#gcTable) th:nth-child(6),.tb:not(#gcTable) td:nth-child(6){display:none}.box:has(>.tb){overflow-x:auto}}
+
+.kpis{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;border-top:1px solid var(--line2)}
+.kpis>div{padding:14px 16px;border-right:1px solid var(--line2)}
+.kpis>div:last-child{border-right:none}
+.kpis small{display:block;color:var(--t3);margin-bottom:3px}
+.kpis b{font-size:20px;letter-spacing:-.4px}
+.kpis .main b{font-size:24px}
+.click{cursor:pointer}
+.goalbox{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.goalbox select{height:28px;border:1px solid var(--line);border-radius:4px;padding:0 6px;background:#fff}
+.prog{height:6px;background:var(--line2);border-radius:3px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--pri);animation:grow .9s cubic-bezier(.2,.7,.2,1)}
+.cmp{display:grid;grid-template-columns:90px 1fr 60px;gap:8px;align-items:center;margin:6px 0}
+.cmp .bar{height:18px;border-radius:3px;background:var(--pri);animation:grow .8s cubic-bezier(.2,.7,.2,1)}
+.cmp .bar.c{background:#aab3bf}
+@keyframes grow{from{width:0}}
+.verdict{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:8px;border:1px solid;animation:rise .35s ease-out}
+.verdict.vg{background:var(--green-bg);border-color:#bfe3cf;color:#145c3d}
+.verdict.va{background:var(--amber-bg);border-color:#f1dfb5;color:#6b4a0e}
+.verdict.vr{background:var(--red-bg);border-color:#f5cfcc;color:#8a2520}
+.verdict b{display:block;font-size:14px;margin-bottom:2px}
+.rng{position:relative;height:14px;margin:10px 0 2px;background:var(--line2);border-radius:7px}
+.rng .band{position:absolute;top:3px;height:8px;border-radius:4px;background:#8fcfa9;animation:fade .6s}
+.rng .band.amb{background:#ecc97a}
+.rng .z{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#191c21}
+.rng .pt{position:absolute;top:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--t1);border:2px solid #fff;box-sizing:border-box}
+.rngl{position:relative;height:16px;font-size:10.5px;color:var(--t3);margin-bottom:4px}
+.rngl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.chkbox{margin-top:10px;padding:8px 10px;border:1px solid var(--line2);border-radius:6px;background:#fafbfc;font-size:12px;line-height:1.7}
+.chkbox .okc{color:var(--green)}.chkbox .bad{color:var(--red);font-weight:600}
+.why2{flex-basis:100%;margin-top:8px;padding:8px 10px;background:#f8f9fb;border:1px solid var(--line2);border-radius:6px;font-size:12.5px;color:var(--t2);line-height:1.6}
+.vact{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.vact .btn{color:var(--t1)}.vact .btn.pri{color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+@keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+@keyframes flash{from{background:#fff7d6}}
+.modal-bg{animation:fade .18s ease-out}.modal{animation:pop .22s ease-out}
+.toast{animation:rise .25s ease-out}
+.menu{animation:pop .15s ease-out}
+.rowc{transition:border-color .2s,background .2s}
+.rowc.new{animation:rise .3s ease-out}
+.rowc.bad{animation:shake .35s}
+.run{transition:color .3s}
+.delta{display:inline-block;margin-right:6px;font-size:11.5px;font-weight:600;padding:0 5px;border-radius:3px;animation:deltaFade 2.2s forwards}
+.delta.dn{color:var(--red);background:var(--red-bg)}.delta.up{color:var(--green);background:var(--green-bg)}
+@keyframes deltaFade{0%{opacity:0;transform:translateY(3px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+.chips{display:inline-flex;gap:4px;flex-wrap:wrap}
+.chip{height:26px;padding:0 10px;border:1px solid var(--line);border-radius:13px;background:#fff;font-size:12.5px;transition:all .15s}
+.chip:hover{border-color:#b8c3d6}
+.chip.on{background:var(--t1);border-color:var(--t1);color:#fff}
+.fbar{height:4px;border-radius:2px;background:var(--line2);grid-column:1/-1;overflow:hidden}
+.fbar i{display:block;height:100%;background:#9db6f5;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.fn.final .fbar i{background:var(--pri)}
+.fn.hold .fbar i{background:#9fd3b6}
+.opt{transition:border-color .15s,background .15s}
+.pop{position:relative;margin:-1px 0 8px;padding:12px 14px;border-radius:8px;background:#1f2329;color:#e8ebef;font-size:12.5px;line-height:1.6;animation:pop .22s ease-out}
+.pop::before{content:"";position:absolute;top:-6px;left:22px;border:6px solid transparent;border-top:0;border-bottom-color:#1f2329}
+.pop b{color:#fff}
+.pop{scroll-margin-bottom:80px}
+.pop .pw{margin-top:6px;padding-top:6px;border-top:1px solid #3a4049;color:#ffd58a}
+.pop .px{position:absolute;right:8px;top:6px;border:none;background:none;color:#9aa1ab;font-size:14px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 14px 22px;animation:rise .35s ease-out backwards}
+.tl li::before{content:"";position:absolute;left:5px;top:5px;width:8px;height:8px;border-radius:50%;background:#c3cbd6}
+.tl li::after{content:"";position:absolute;left:8.5px;top:15px;bottom:-1px;width:1px;background:var(--line)}
+.tl li:last-child::after{display:none}
+.tl li.done::before{background:var(--pri)}
+.tl b{display:block}
+.tr-new td{animation:flash 2.4s ease-out}
+.backbtn{height:30px;padding:0 10px;border:1px solid var(--line);background:#fff;border-radius:var(--r);display:inline-flex;align-items:center;gap:4px;color:var(--t2)}
+.backbtn:hover{background:#fafbfc;color:var(--t1)}
+.btn.loading{pointer-events:none;opacity:.8}
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+.rp{position:static}
+.opt span{white-space:nowrap}.opt{font-size:12.5px;gap:5px;grid-template-columns:14px 34px minmax(0,1fr) auto}.opt .tag{font-size:10.5px;padding:0 4px}
+.noanim *:not(.rowc.bad):not(.delta){animation:none!important}
+@media(max-width:760px){.ws,#syncState{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="mark">C</div>
+  <div class="ws">워크스페이스 <b>데모스토어</b> <span class="muted">▾</span></div>
+  <div class="sp"></div>
+  <span class="tag a" title="모든 숫자는 설명을 위한 가상 데이터예요">데모 데이터</span><span class="muted" id="syncState"></span>
+  <div class="avatar">김</div>
+</header>
+<div class="shell">
+  <nav class="side">
+    <a href="#" class="off"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 7l6-5 6 5v7H2z"/></svg>홈</a>
+    <a href="#" class="on" id="navAud"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="5" r="2.5"/><path d="M1.5 14c.5-2.5 2.3-4 4.5-4s4 1.5 4.5 4"/><path d="M11 3.2a2.3 2.3 0 010 4.4M12.5 10.3c1.2.6 1.9 1.8 2 3.7"/></svg>오디언스</a>
+    <a href="#" class="off"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8l12-5-4 11-2.5-4.5z"/></svg>메시지 캠페인</a>
+    <div class="sec">설정</div>
+    <a href="#" class="off"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg>데이터 연동</a>
+    <a href="#" id="navGC"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 8h5M8 5.5v5"/></svg>상시 대조군</a>
+  </nav>
+  <main class="content" id="main"></main>
+</div>
+<div id="layer"></div>
+
+<div class="guide" id="guide">
+  <div class="gh"><b>시연 가이드</b><span class="gcnt" id="gCnt"></span><span class="sp"></span><button onclick="G.min=!G.min;drawGuide()" id="gMin">접기</button></div>
+  <div class="gbar"><i id="gBar"></i></div>
+  <div class="gb">
+    <div class="now" id="gNow"></div>
+    <ol id="gSteps"></ol>
+    <details style="margin-top:4px"><summary style="color:#c5cad1">상황 바꿔 보기</summary>
+      <div class="row">쇼핑몰 규모 <select id="dSize" onchange="onDemo()"><option value="mid">회원 126,000명</option><option value="small">회원 20,000명</option></select></div>
+      <div class="row">데이터 연동 <select id="dSync" onchange="onDemo()"><option value="done">완료</option><option value="none">미연동</option></select></div>
+      <div class="row sc"><button onclick="scene('conflict')">조건 충돌</button><button onclick="scene('srm')">배정 오류</button><button onclick="scene('reset')">처음부터</button></div>
+    </details>
+    <div style="margin-top:8px;color:#7d848f">평가용 안내예요. 제품 화면이 아니며, 숫자는 모두 가상 데이터예요.</div>
+  </div>
+</div>
+
+<script>
+/* ===== 정책 값 (운영하며 조정할 출발값) ===== */
+let GR=.05,GR_NEXT=null;
+const P={minHold:300,recHold:1000,wide:.80,aov:52000,slowDays:84};
+const SIZE={mid:126000,small:20000};
+const RATE={consent:.62,contact:.96,recentBuy:.95};
+const T0=new Date(),TODAY=new Date(T0.getFullYear(),T0.getMonth(),T0.getDate());
+const md=d=>`${d.getMonth()+1}/${d.getDate()}`, addD=k=>{const d=new Date(TODAY);d.setDate(d.getDate()+k);return d;}, YEST=addD(-1);
+const BASIS=`${md(TODAY)} 06:00 집계 (${md(YEST)}까지 데이터)`;
+const PERIOD=TODAY.getDate()===1?`${md(new Date(TODAY.getFullYear(),TODAY.getMonth()-1,1))}~${md(YEST)}`:`${TODAY.getMonth()+1}/1~${md(YEST)}`;
+const NEXTQ=new Date(TODAY.getFullYear(),Math.floor(TODAY.getMonth()/3)*3+3,1);
+const NEXTQ_TXT=`${NEXTQ.getFullYear()!==TODAY.getFullYear()?NEXTQ.getFullYear()+"년 ":""}${NEXTQ.getMonth()+1}월 1일`;
+const GOALS={
+  first:{name:"첫 구매 전환율",win:7,base:.035,tag:"가입 고객 → 첫 구매",def:"오디언스에 들어온 뒤 7일 안에 첫 결제를 완료한 고객 비율"},
+  conv:{name:"구매 전환율",win:7,base:.08,tag:"담은 고객 → 구매",def:"오디언스에 들어온 뒤 7일 안에 결제를 완료한 고객 비율"},
+  repeat:{name:"재구매율",win:14,base:.04,tag:"한 번 산 고객 → 두 번째 구매",def:"한 번만 구매한 고객이 오디언스에 들어온 뒤 14일 안에 두 번째 결제를 완료한 비율. 한 번 산 고객을 다시 사게 만드는 ‘전환’ 지표예요"},
+  retain:{name:"고객 유지율",win:30,base:.06,tag:"단골 → 떠나지 않게",def:"2회 이상 구매한 단골이 오디언스에 들어온 뒤 30일 안에 다시 구매한 비율. 단골이 떠나지 않게 붙잡는 ‘유지’ 지표예요"}
+};
+const ORDER_CHIPS=[["없음","=",0],["1회","=",1],["2회 이상","≥",2],["3회 이상","≥",3],["5회 이상","≥",5]];
+
+/* ===== 조건 ===== */
+const CAT={
+  orders:{g:"act",name:"구매 횟수",p:{op:"=",n:0},def:"결제 완료 주문 수. 취소·전액 환불 주문은 빼고, 주문 번호 하나를 1회로 계산.",
+    f:p=>{const n=+p.n;if(p.op==="=")return({0:.55,1:.22,2:.09,3:.05})[n]??.03;return n<=0?1:n===1?.45:n===2?.23:n===3?.12:.04},
+    s:p=>+p.n===0?"구매 이력 없음":`구매 ${p.n}회${p.op==="="?"":" 이상"}`,win:null},
+  lastOrder:{g:"act",name:"마지막 구매",p:{a:30,b:60},def:"마지막 결제 완료 주문일 기준, 오늘은 빼고 계산. 구매 이력이 없는 고객은 제외.",
+    f:p=>Math.max(0,Math.min(.6,(p.b-p.a)/120)),s:p=>`마지막 구매 ${p.a}~${p.b}일 전`,win:p=>p.b-p.a+1},
+  visit:{g:"act",name:"방문",p:{n:14},def:"어제까지 n일 안에 1회 이상 방문. 30분 넘게 활동이 없으면 새 방문으로 계산.",
+    f:p=>Math.min(.9,.05*Math.pow(p.n,.8)),s:p=>`최근 ${p.n}일 안에 방문`,win:null},
+  cart:{g:"act",name:"장바구니 이탈",p:{n:3},def:"어제까지 n일 안에 장바구니에 담은 상품을, 담은 뒤로 사지 않은 경우.",
+    f:p=>Math.min(.2,.012*p.n),s:p=>`최근 ${p.n}일 안에 장바구니에 담고 안 삼`,win:p=>+p.n},
+  joined:{g:"pro",name:"가입일",p:{a:7,b:30},def:"가입 완료일 기준, 오늘은 빼고 계산.",
+    f:p=>Math.max(0,Math.min(1,(p.b-p.a)/365)),s:p=>`가입 ${p.a}~${p.b}일 차`,win:p=>p.b-p.a+1},
+  grade:{g:"pro",name:"회원 등급",p:{v:"골드 이상"},def:"쇼핑몰 회원 등급. 매일 06:00에 갱신.",
+    f:p=>({"전체":1,"실버 이상":.35,"골드 이상":.15,"VIP":.05})[p.v],s:p=>`등급 ${p.v}`,win:null}
+};
+const pp=d=>(d<0?"−":"+")+Math.abs(d*100).toFixed(1)+"%p";
+const TPL=[
+  {id:"first",name:"첫 구매 유도",d:"가입했지만 아직 사지 않은 고객",goal:"first",why:"이 쇼핑몰은 가입 고객이 첫 구매까지 걸린 기간의 중앙값이 9일이에요. 그래서 가입 7~30일 차를 기본값으로 잡았어요.",c:[["joined",{a:7,b:30}],["orders",{op:"=",n:0}],["visit",{n:14}]]},
+  {id:"re",name:"두 번째 구매 유도",d:"한 번 사고 다시 오지 않은 고객",goal:"repeat",why:"이 쇼핑몰에서 두 번째로 산 고객의 절반은 첫 구매 후 38일 안에 다시 샀어요. 그래서 30~60일을 기본값으로 잡았어요.",c:[["orders",{op:"=",n:1}],["lastOrder",{a:30,b:60}]]},
+  {id:"cart",name:"장바구니 이탈",d:"담아 두고 사지 않은 고객",goal:"conv",why:"이 쇼핑몰은 장바구니에 담고 3일이 지나면 구매로 이어지는 비율이 크게 떨어져요. 그래서 3일을 기본값으로 잡았어요.",c:[["cart",{n:3}]]},
+  {id:"dormant",name:"휴면 위험",d:"자주 샀지만 발길이 끊긴 고객",goal:"retain",why:"이 쇼핑몰 단골의 평균 구매 간격은 45일이에요. 그 두 배인 90일부터 휴면 위험으로 봤어요.",c:[["orders",{op:"≥",n:2}],["lastOrder",{a:90,b:180}]]}
+];
+
+/* ===== 저장된 오디언스 (가상 결과) ===== */
+const SAVED={
+  mid:[
+    {id:"a1",name:"장바구니 이탈 3일",goal:"conv",n:4536,daily:1512,rate:.10,sent:18000,hold:2000,r1:.095,r2:.079,clicks:1240,d:"11/20",pre:[3.4,3.4]},
+    {id:"a2",name:"두 번째 구매 유도",goal:"repeat",n:6584,daily:212,rate:.10,sent:5760,hold:640,r1:.048,r2:.039,clicks:180,d:"11/28",pre:[1.8,1.9]},
+    {id:"a3",name:"휴면 위험 고객",goal:"retain",n:16519,daily:182,rate:.20,sent:5520,hold:1380,r1:.062,r2:.064,clicks:95,d:"10/30",pre:[0.6,0.6]}],
+  small:[
+    {id:"b1",name:"장바구니 이탈 3일",goal:"conv",n:720,daily:240,rate:.10,sent:9450,hold:1050,r1:.100,r2:.079,clicks:610,d:"09/15",pre:[3.1,3.2]},
+    {id:"b2",name:"두 번째 구매 유도",goal:"repeat",n:1045,daily:34,rate:.10,sent:405,hold:45,r1:.049,r2:.044,clicks:14,d:"11/28",pre:[1.7,1.6]}]
+};
+const GLOBAL={mid:{tn:82000,t:.061,c:.054,clickRev:163800000},small:{tn:13000,t:.061,c:.054,clickRev:28400000}};
+function gStat(r){const g=GLOBAL[size()],cn=Math.round(members()*r),c=ci(g.t,g.tn,g.c,cn),zm=c.d/c.se,ok=c.lo>0;
+  return{cn,zm,ok,months:ok?1:Math.ceil(Math.pow(1.96/zm,2)),cost:cn*(g.t-g.c)*P.aov,inc:c.d*g.tn*P.aov,lo:c.lo*g.tn*P.aov,hi:c.hi*g.tn*P.aov};}
+
+/* ===== 상태 ===== */
+let S={screen:"list",detail:null,modal:null,menu:false,name:"",goal:"repeat",conds:[],exRecent:true,holdRate:.10,confirmed:false,toast:"",mine:[],pop:false,newRow:null,newCond:-1};
+const G={min:innerWidth<=760,done:new Set()};
+const $=q=>document.querySelector(q);
+const fmt=n=>Math.round(n).toLocaleString("ko-KR");
+const won=n=>{n=Math.round(n);return n>=1e8?(n/1e8).toFixed(2).replace(/\.?0+$/,"")+"억 원":fmt(n/1e4)+"만 원";};
+const size=()=>$("#dSize").value, sync=()=>$("#dSync").value, members=()=>SIZE[size()];
+const day=k=>{const d=new Date(TODAY);d.setDate(d.getDate()+Math.round(k));return `${d.getFullYear()!==TODAY.getFullYear()?d.getFullYear()+"년 ":""}${d.getMonth()+1}월 ${d.getDate()}일`;};
+const dur=d=>d<14?`${d}일`:d<120?`${Math.round(d/7)}주`:d<365?`${Math.round(d/30)}개월`:"1년 이상";
+function ci(p1,n1,p2,n2){const d=p1-p2,se=Math.sqrt(p1*(1-p1)/n1+p2*(1-p2)/n2);return{d,se,lo:d-1.96*se,hi:d+1.96*se};}
+const r10=v=>Math.round(v/10)*10, fs=v=>(v<0?"−":"")+fmt(Math.abs(v));
+function srm(x){const N=x.sent+x.hold,e=N*x.rate,chi=Math.pow(x.hold-e,2)/e+Math.pow(x.sent-(N-e),2)/(N-e);return{ok:chi<10.83,act:x.hold/N};}
+function z(p1,n1,p2,n2){const p=(p1*n1+p2*n2)/(n1+n2);return(p1-p2)/Math.sqrt(p*(1-p)*(1/n1+1/n2));}
+const perDayHold=x=>x.daily*RATE.consent*RATE.contact*(1-GR)*x.rate;
+const daysLeft=x=>x.once?Math.max(0,1+GOALS[x.goal].win-(x.skipDays||0)):Math.max(0,(P.recHold-x.hold)/Math.max(perDayHold(x),.01))+GOALS[x.goal].win;
+function judge(x){
+  if(!srm(x).ok)return{k:"x",t:"배정 점검 필요"};
+  const c=ci(x.r1,x.sent,x.r2,x.hold);
+  if(c.lo>0)return{k:"g",t:"효과 확인"};
+  if(c.hi<0)return{k:"r",t:"역효과 가능성"};
+  if(x.hold<P.recHold)return(!x.once&&daysLeft(x)>365)?{k:"s",t:"단독 판단 어려움"}:{k:"a",t:"판단 보류"};
+  return{k:"u",t:"효과 미확인"};
+}
+const tagFor=j=>j.k==="g"?"g":(j.k==="a"||j.k==="u")?"a":"";
+const tagStyle=j=>(j.k==="r"||j.k==="x")?'style="background:var(--red-bg);color:var(--red)"':"";
+
+/* ===== 숫자·막대 애니메이션 ===== */
+const NUM={},BAR={};
+function tweenAll(){
+  document.querySelectorAll("[data-tw]").forEach(el=>{
+    const to=+el.dataset.tw,id=el.id,from=NUM[id]??to,suf=el.dataset.suf||"";NUM[id]=to;
+    if(from===to){el.textContent=fmt(to)+suf;return;}
+    const t0=performance.now(),D=480;
+    (function step(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e)+suf;if(k<1)requestAnimationFrame(step);})(t0);
+  });
+  document.querySelectorAll("[data-bw]").forEach(el=>{
+    const to=+el.dataset.bw,id=el.id,from=BAR[id]??to;BAR[id]=to;el.style.width=from+"%";
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.width=to+"%";}));
+  });
+}
+const tw=(id,v,suf="")=>`<span id="${id}" class="num" data-tw="${Math.round(v)}" data-suf="${suf}">${fmt(NUM[id]??v)}${suf}</span>`;
+
+/* ===== 계산 ===== */
+function conflict(){
+  const o=S.conds.find(c=>c.k==="orders"),l=S.conds.find(c=>c.k==="lastOrder");
+  if(o&&l&&+o.p.n===0)return{keys:["orders","lastOrder"],msg:"‘구매 이력 없음’과 ‘마지막 구매’는 함께 만족할 수 없어요. 구매한 적 없는 고객은 마지막 구매일이 없어요."};
+  return null;
+}
+function calc(){
+  const total=members(),cf=conflict();let r=1;const run=[],seen=new Set();let dead=false;
+  S.conds.forEach(c=>{r*=CAT[c.k].f(c.p);seen.add(c.k);if(cf&&cf.keys.every(k=>seen.has(k)))dead=true;run.push(dead?0:Math.round(total*r));});
+  const aud=cf?0:Math.round(total*r*(S.exRecent?RATE.recentBuy:1));
+  const reach=Math.round(aud*RATE.consent*RATE.contact);
+  const eligible=Math.round(reach*(1-GR));
+  const hold=Math.round(eligible*S.holdRate);
+  const wins=S.conds.map(c=>CAT[c.k].win&&CAT[c.k].win(c.p)).filter(Boolean);
+  const win=wins.length?Math.min(...wins):null;
+  return{total,run,aud,reach,eligible,hold,send:eligible-hold,cf,win,dailyElig:win?eligible/win:0};
+}
+const RATE_OPTS=[.05,.1,.2];
+function recRate(C){
+  if(!C.win)return RATE_OPTS.find(r=>Math.round(C.eligible*r)>=P.recHold)||null;
+  return RATE_OPTS.find(r=>plan(C,r).judge<=P.slowDays)||null;
+}
+function plan(C,rate){
+  const gw=GOALS[S.goal].win;
+  if(!C.win){const h=Math.round(C.eligible*rate);return{once:true,h,ok:h>=P.minHold,rec:h>=P.recHold,judge:gw};}
+  const perDay=C.dailyElig*rate,fill=Math.ceil(P.recHold/Math.max(perDay,.01));
+  return{once:false,perDay,fill,judge:fill+gw};
+}
+function measLine(C){const p=plan(C,S.holdRate),g=GOALS[S.goal].name,r=Math.round(S.holdRate*100);
+  return p.once?`${g}로 비교 · 대조군 ${r}%는 이번 발송에서 빼요 · 발송 후 ${dur(p.judge)} 뒤 판단`
+    :`${g}로 비교 · 대조군 ${r}% · 판단까지 약 ${dur(p.judge)}`;}
+function sentence(){
+  const o={pro:0,act:1};const parts=[...S.conds].sort((a,b)=>o[CAT[a.k].g]-o[CAT[b.k].g]).map(c=>CAT[c.k].s(c.p));
+  return (parts.length?parts.join(" · "):"전체 회원")+(S.exRecent?`<br><span class="muted">제외: 최근 7일 구매자</span>`:"");
+}
+
+/* ===== 목록 ===== */
+function vList(){
+  if(sync()==="none")return `<div class="phead"><h1>오디언스</h1><span class="sp"></span><button class="btn pri" disabled>+ 새 오디언스</button></div>
+    <div class="banner err"><div><b>쇼핑몰 데이터가 아직 연결되지 않았어요.</b> 회원·주문·행동 데이터를 연결해야 오디언스를 만들고 성과를 볼 수 있어요.</div></div>`;
+  const g=GLOBAL[size()],gs=gStat(GR),gok=gs.ok,incRev=gs.inc;
+  const rows=[...S.mine,...SAVED[size()]];
+  return `<div class="phead"><h1>오디언스</h1><span class="sp"></span><button class="btn pri" id="newBtn" onclick="S.modal='tpl';draw()">+ 새 오디언스</button></div>
+  <div class="box" id="bizBox" style="margin-bottom:14px;animation:rise .35s ease-out"><div class="box-h">이번 달 CRM 성과 <span class="sub">${PERIOD} · 상시 대조군(회원의 ${GR*100}%)과 비교</span><span class="sp" style="flex:1"></span>${GR_NEXT?`<span class="tag b">${NEXTQ.getMonth()+1}/1부터 ${Math.round(GR_NEXT*100)}% 적용 예정</span>`:""}<button class="btn sm" id="gcBtn" onclick="openGC()">상시 대조군 설정</button>
+    <span class="info">i<span class="tip">상시 대조군은 어떤 마케팅 메시지도 받지 않는 고객이에요. 메시지를 받은 고객과 구매율을 비교해, 메시지가 없었어도 일어났을 구매를 빼고 계산해요. 분기마다 다시 뽑아요.</span></span></div>
+    <div class="kpis"><div class="main"><small>CRM이 만든 매출 (추정)</small><b>${gok?"약 "+won(incRev):"판단 보류"}</b><div class="muted" style="margin-top:2px">${gok?`95% 범위 약 ${won(gs.lo)}~${won(gs.hi)} · 클릭 기준으로 집계하면 ${won(g.clickRev)}`:`상시 대조군이 ${fmt(gs.cn)}명이라 한 달 치로는 부족해요. 약 ${gs.months}개월 모아서 판단해요.`}</div></div>
+      <div><small>메시지 받은 고객 구매율</small><b class="num">${(g.t*100).toFixed(1)}%</b></div>
+      <div><small>상시 대조군 구매율</small><b class="num">${(g.c*100).toFixed(1)}%</b></div>
+      <div><small>차이</small><b class="num">${pp(g.t-g.c)}</b> <span class="tag ${gok?"g":"a"}">${gok?"효과 확인":"판단 보류"}</span></div></div></div>
+  <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center"><input class="search" placeholder="오디언스 이름 검색" oninput="filterRows(this.value)"><span class="muted" style="margin-left:auto">대상자 수 기준: ${BASIS}</span></div>
+  <div class="box"><table class="tb"><thead><tr><th>이름</th><th>목표 지표</th><th class="r">대상자</th><th class="r">받음 · 대조군</th><th>판단</th><th>수정일</th></tr></thead><tbody>
+  ${rows.map(x=>{const j=x.sent?judge(x):null;
+    const st=!j?(x.mine?(x.camp?`<span class="tag b">측정 준비</span> <span class="muted">첫 발송 ${md(addD(1))}</span>`:'<span class="tag">캠페인 연결 필요</span>'):'<span class="muted">-</span>')
+      :`<span class="num">${pp(x.r1-x.r2)}</span> <span class="tag ${tagFor(j)}" ${tagStyle(j)}>${j.t}</span>${j.k==="a"?` <span class="muted">약 ${dur(Math.round(daysLeft(x)))} 뒤</span>`:""}${x.act==="stopped"?' <span class="tag" style="background:var(--red-bg);color:var(--red)">발송 중지</span>':x.act==="reduced"?' <span class="tag b">대조군 5%</span>':""}`;
+    return `<tr class="click ${S.newRow===x.id?"tr-new":""}" id="row-${x.id}" onclick="openDetail('${x.id}')"><td><b style="font-weight:600">${x.name}</b></td><td>${GOALS[x.goal].name}</td><td class="r num">${fmt(x.n)}</td>
+    <td class="r num">${x.sent?`${fmt(x.sent)} · ${fmt(x.hold)}`:'<span class="muted">발송 전</span>'}</td><td>${st}</td><td class="muted">${x.d}</td></tr>`}).join("")}</tbody></table></div>`;
+}
+function filterRows(q){q=q.trim();document.querySelectorAll("tbody tr.click").forEach(tr=>{tr.style.display=!q||tr.querySelector("b").textContent.includes(q)?"":"none";});}
+const findAud=id=>[...S.mine,...SAVED[size()]].find(r=>r.id===id);
+function openDetail(id){S.screen="detail";S.detail=id;S.newRow=null;const x=findAud(id);if(!(x&&x.mine))G.done.add(2);draw();}
+
+/* ===== 상세 ===== */
+function vDetail(){
+  const x=findAud(S.detail),g=GOALS[x.goal];
+  const head=`<div class="phead"><button class="backbtn" id="backBtn" onclick="S.screen='list';draw()">← 목록</button><h1>${x.name}</h1><span class="tag b">목표 지표 · ${g.name}</span><span class="sp"></span><span class="muted">${x.once?"한 번 발송":"매일 자동 발송"} · 대조군 ${Math.round(x.rate*100)}%</span></div>`;
+  if(!x.sent)return head+vPlan(x);
+  const j=judge(x),inc=(x.r1-x.r2)*x.sent,mx=Math.max(x.r1,x.r2)*1.15,dl=Math.round(daysLeft(x));
+  const act=vAct(x,j,dl),c=ci(x.r1,x.sent,x.r2,x.hold),lo=c.lo*x.sent,hi=c.hi*x.sent,sr=srm(x),pre=x.pre||[2.0,2.0];
+  const a0=Math.min(lo,0),b0=Math.max(hi,0),pd=(b0-a0)*.12||1,A=a0-pd,B=b0+pd,pos=v=>((v-A)/(B-A)*100).toFixed(1);
+  const rng=`<div class="rng"><span class="band ${lo>0?"":"amb"}" style="left:${pos(lo)}%;width:${(pos(hi)-pos(lo)).toFixed(1)}%"></span><span class="z" style="left:${pos(0)}%"></span><span class="pt" style="left:${pos(c.d*x.sent)}%"></span></div>
+    <div class="rngl"><span style="left:${pos(lo)}%">${fs(r10(lo))}</span><span style="left:${pos(0)}%;color:var(--t1);font-weight:600">0</span><span style="left:${pos(hi)}%">${fs(r10(hi))}</span></div>`;
+  const verdict=j.k==="x"?`<div class="verdict vr"><div><b>배정이 설정과 달라 판단을 멈췄어요.</b>대조군이 설정한 ${Math.round(x.rate*100)}%가 아니라 ${(sr.act*100).toFixed(1)}%로 배정됐어요. 데이터 연동이나 배정 과정에 문제가 있을 수 있어서, 결과를 믿고 결정하기 전에 점검이 필요해요.${act}</div></div>`
+    :j.k==="g"?`<div class="verdict vg"><div><b>효과가 확인됐어요.</b>메시지를 받은 고객의 ${g.name}이 대조군보다 ${((x.r1-x.r2)*100).toFixed(1)}%p 높고, 우연으로 보기 어려운 차이예요.${act}</div></div>`
+    :j.k==="a"?`<div class="verdict va"><div><b>아직 판단하기 일러요.</b>대조군이 ${fmt(x.hold)}명이라 차이가 우연일 수 있어요. ${x.once?`측정이 끝나는 ${day(dl+(x.skipDays||0))}(약 ${dur(dl)} 뒤)에 결과가 나와요.${x.hold<P.recHold?" 대조군이 1,000명보다 적어 그때도 단정하기 어려울 수 있어요.":""}`:`지금 속도라면 ${day(dl+(x.skipDays||0))}쯤(약 ${dur(dl)} 뒤) 판단할 수 있어요. 그때까지 조건과 메시지는 바꾸지 않는 게 좋아요.`}${act}</div></div>`
+    :j.k==="s"?`<div class="verdict va"><div><b>이 오디언스만으로는 판단하기 어려워요.</b>새로 들어오는 고객이 하루 몇 명뿐이라 대조군이 1,000명 쌓이려면 1년이 넘게 걸려요. 오디언스별 판단 대신 목록 위 ‘이번 달 CRM 성과’(상시 대조군)로 전체 효과를 확인하세요.${act}</div></div>`
+    :j.k==="u"?`<div class="verdict va"><div><b>효과를 확인하지 못했어요.</b>대조군 ${fmt(x.hold)}명으로 비교했지만 차이가 우연일 수 있어요. 효과가 있더라도 최대 +${(c.hi*100).toFixed(1)}%p 정도예요. 측정을 더 이어 가거나 조건·메시지를 바꿔 다시 시험해 보세요. 발송 중지는 이 최대 효과와 비용·고객 피로를 함께 보고 판단하세요.${act}</div></div>`
+    :`<div class="verdict vr"><div><b>역효과가 있을 수 있어요.</b>메시지를 받은 그룹의 ${g.name}이 대조군보다 낮고, 우연으로 보기 어려운 차이예요. 메시지가 고객을 피곤하게 하거나 할인 대기를 만들고 있지 않은지 확인하고, 발송을 멈추는 것을 검토하세요.${act}</div></div>`;
+  return head+verdict+`<div class="two" style="margin-top:12px">
+    <div class="box" style="animation:rise .4s ease-out"><div class="box-h">${g.name} 비교 <span class="info">i<span class="tip">${g.def}. 취소된 주문은 제외.</span></span></div><div class="box-b">
+      <div class="cmp"><span>받은 그룹</span><div><div class="bar" style="width:${x.r1/mx*100}%"></div></div><b class="num r">${(x.r1*100).toFixed(1)}%</b></div>
+      <div class="cmp"><span>대조군</span><div><div class="bar c" style="width:${x.r2/mx*100}%"></div></div><b class="num r">${(x.r2*100).toFixed(1)}%</b></div>
+      <div class="muted" style="margin-top:6px">받은 그룹 ${fmt(x.sent)}명 · 대조군 ${fmt(x.hold)}명 (누적)</div>
+      <div class="chkbox" id="srmBox"><div style="display:flex;align-items:center;gap:6px"><b>배정 점검</b><span class="info">i<span class="tip">무작위로 나눠도 데이터 연동 오류 등으로 배정이 틀어질 수 있어요. 실제 배정 비율과 배정 전 두 그룹의 행동을 매일 확인하고, 크게 어긋나면 판단을 멈춰요.</span></span></div>
+        <div class="${sr.ok?"okc":"bad"}">${sr.ok?"✓":"⚠"} 실제 배정 ${(sr.act*100).toFixed(1)}% (설정 ${Math.round(x.rate*100)}%)</div>
+        <div class="okc">✓ 배정 전 90일 평균 방문 · 받은 그룹 ${pre[0].toFixed(1)}회 / 대조군 ${pre[1].toFixed(1)}회</div></div>
+      <div style="margin-top:12px"><div style="display:flex;justify-content:space-between"><span class="t2">대조군 누적</span><span class="num">${fmt(x.hold)} / ${fmt(P.recHold)}명</span></div>
+      <div class="prog"><i style="width:${Math.min(100,x.hold/P.recHold*100)}%"></i></div><div class="muted" style="margin-top:4px">매일 새로 들어오는 고객 중 ${Math.round(x.rate*100)}%가 대조군으로 쌓여요. 같은 고객은 계속 같은 그룹에 남아요.</div></div>
+    </div></div>
+    <div class="box" style="animation:rise .5s ease-out"><div class="box-h">이 오디언스가 만든 구매</div><div class="box-b">
+      <div class="fn"><span class="lb">메시지가 만든 구매 (추정)</span><b>${j.k==="g"?"약 "+tw("incN",inc,"건"):j.k==="u"?"미확인":j.k==="r"?"역효과 가능성":j.k==="x"?"점검 필요":"판단 보류"}</b>
+        <span class="dv">${j.k==="x"?"배정 점검이 끝날 때까지 계산하지 않아요":`95% 범위 약 ${fs(r10(lo))}~${fs(r10(hi))}건${lo<=0&&hi>=0?" · 0을 포함해 효과를 단정할 수 없어요":" · 범위 전체가 0보다 커요"}`}</span></div>
+      ${j.k==="x"?"":rng}
+      <div class="fn"><span class="lb">매출로 환산 (객단가 ${fmt(P.aov)}원)</span><b class="num">${j.k==="g"?"약 "+won(inc*P.aov):`<span class="muted" style="font-weight:400">효과 확인 후 계산</span>`}</b>${j.k==="g"?`<span class="dv">95% 범위 약 ${won(lo*P.aov)}~${won(hi*P.aov)}</span>`:""}</div>
+      <div class="fn"><span class="lb muted">참고: 클릭 후 24시간 안 구매</span><span class="num muted">${fmt(x.clicks)}건</span></div>
+      <div class="muted" style="margin-top:8px;line-height:1.6">클릭 기준에는 메시지가 없었어도 샀을 고객이 섞여 있어요. ‘메시지가 만든 구매’는 (받은 그룹 ${g.name} − 대조군 ${g.name}) × 받은 인원이에요.</div>
+    </div></div></div>`;
+}
+function vAct(x,j,dl){
+  const B=(t,f,pri)=>`<button class="btn sm ${pri?"pri":""}" onclick="${f}">${t}</button>`;
+  let h="";
+  if(j.k==="g")h=x.act==="reduced"?`<span class="tag g">다음 발송부터 대조군 5%로 운영해요</span> ${B("되돌리기",`actOn('${x.id}',null)`)}`
+     :x.act==="keep"?`<span class="tag">지금 설정 그대로 계속 보내요</span>`
+     :`${B("대조군 5%로 줄이고 더 보내기",`actOn('${x.id}','reduced','다음 발송부터 대조군 5%로 운영해요. 효과는 계속 확인해요.')`,1)} ${B("그대로 두기",`actOn('${x.id}','keep')`)}`;
+  if(j.k==="a")h=x.act==="notify"?`<span class="tag b">${day(dl+(x.skipDays||0))}에 결과를 알려 드릴게요</span>`:B("판단일에 알림 받기",`actOn('${x.id}','notify','${day(dl+(x.skipDays||0))}에 알림을 보내 드릴게요.')`,1);
+  if(j.k==="s")h=B("전체 성과 보기","goBiz()",1);
+  if(j.k==="x")h=x.act==="inspect"?`<span class="tag b">데이터 점검을 요청했어요 · 확인되면 알려 드려요</span>`:B("데이터 점검 요청",`actOn('${x.id}','inspect','점검을 요청했어요. 원인이 확인되면 알려 드릴게요.')`,1);
+  if(j.k==="u")h=x.act==="extended"?`<span class="tag b">측정을 4주 연장했어요 · ${day(28)}에 다시 판단해요</span> ${B("되돌리기",`actOn('${x.id}',null)`)}`
+     :x.act==="stopped"?`<span class="tag" style="background:var(--red-bg);color:var(--red)">자동 발송을 멈췄어요 · 대조군 결과는 보관 중</span> ${B("다시 시작",`actOn('${x.id}',null,'자동 발송을 다시 시작해요.')`)}`
+     :`${B("측정 4주 연장",`actOn('${x.id}','extended','4주 더 측정한 뒤 다시 판단해요.')`,1)} ${B("조건·메시지 바꿔 다시 시험",`editAud('${x.id}')`)} ${B("발송 중지",`S.modal='stop';draw()`)}`;
+  if(j.k==="r")h=x.act==="stopped"?`<span class="tag" style="background:var(--red-bg);color:var(--red)">자동 발송을 멈췄어요 · 대조군 결과는 보관 중</span> ${B("다시 시작",`actOn('${x.id}',null,'자동 발송을 다시 시작해요.')`)}`
+     :`${B("발송 중지",`S.modal='stop';draw()`,1)} ${B("조건 수정하기",`editAud('${x.id}')`)}`;
+  return `<div class="vact" id="vact">${h}</div>`;
+}
+function actOn(id,a,msg){const x=findAud(id);x.act=a;S.modal=null;if(msg){S.toast=msg;setTimeout(()=>{S.toast="";draw()},2400);}G.done.add(10);draw();}
+function goBiz(){S.screen="list";draw();const b=$("#bizBox");if(b){b.scrollIntoView({behavior:"smooth",block:"start"});b.classList.add("hl");}}
+function editAud(id){const x=findAud(id),t=TPL.find(t=>t.goal===x.goal);useTpl(t?t.id:null);S.name=x.name+" (수정)";draw();}
+function mStop(){const x=findAud(S.detail);
+  return `<div class="modal-bg" onclick="if(event.target===this){S.modal=null;draw()}"><div class="modal" style="width:440px"><div class="mhd">‘${x.name}’ 자동 발송을 멈출까요?</div>
+  <div class="mbd t2" style="line-height:1.6">멈추면 내일부터 이 오디언스로 메시지가 나가지 않아요. 지금까지 쌓인 대조군 결과는 그대로 보관되고, 언제든 다시 시작할 수 있어요.</div>
+  <div class="mft"><button class="btn" onclick="S.modal=null;draw()">취소</button><button class="btn" style="background:var(--red);border-color:var(--red);color:#fff" onclick="actOn('${x.id}','stopped','자동 발송을 멈췄어요.')">발송 중지</button></div></div></div>`;}
+function vPlan(x){
+  const g=GOALS[x.goal];
+  const steps=x.once?[
+      [md(TODAY),"저장",`조건·계산 기준(v1)·${g.name}·대조군 ${Math.round(x.rate*100)}%가 함께 저장됐어요.`,true],
+      [md(TODAY),"캠페인 연결",x.camp?"메시지·채널·발송 시각은 캠페인에서 정했어요.":"아직 연결 전이에요. 연결한 다음 날부터 발송돼요.",!!x.camp],
+      [md(addD(1)),"첫 발송",`보낼 고객 ${fmt(x.send)}명 · 대조군 ${fmt(x.hold)}명`,false],
+      [day(1+g.win),"판단",`${g.win}일 동안 ${g.name}을 비교해 계속·보류·중단 검토를 알려 드려요.`,false]]
+    :[
+      [md(TODAY),"저장",`조건·계산 기준(v1)·${g.name}·대조군 ${Math.round(x.rate*100)}%가 함께 저장됐어요.`,true],
+      [md(TODAY),"캠페인 연결",x.camp?"메시지·채널·발송 시각은 캠페인에서 정했어요.":"아직 연결 전이에요. 연결한 다음 날부터 발송돼요.",!!x.camp],
+      [md(addD(1)),"첫 발송",`매일 새로 들어오는 고객 중 약 ${fmt(x.perDay)}명씩 대조군으로 쌓여요.`,false],
+      [day(1+Math.ceil(P.minHold/x.perDay)),"대조군 300명",`이때부터 중간 결과를 보여 드려요. 아직 결론을 내리진 않아요.`,false],
+      [day(1+x.fill),"대조군 1,000명","권장 인원이 채워져요.",false],
+      [day(1+x.fill+g.win),"판단",`마지막으로 들어온 고객의 ${g.win}일 ${g.name}까지 확인한 뒤, 계속·보류·중단 검토를 알려 드려요.`,false]];
+  const slow=!x.once&&x.fill+g.win>P.slowDays;
+  const head2=x.camp?`<div class="verdict vg"><div><b>캠페인에 연결됐어요.</b>첫 발송은 내일(${md(addD(1))}) 오전이에요. 결과가 쌓이는 일정을 미리 알려 드릴게요.</div></div>`
+    :`<div class="verdict va"><div><b>아직 캠페인에 연결되지 않았어요.</b>오디언스는 ‘누구에게 보낼지’까지 정해요. 메시지 내용·채널·발송 시각은 캠페인에서 정하고, 연결한 다음 날부터 발송과 측정이 시작돼요.
+      <div class="vact"><button class="btn sm pri" id="campBtn" onclick="connectCamp('${x.id}')">이 오디언스로 캠페인 만들기</button><span class="muted" style="font-size:12px">메시지 캠페인 기능은 과제 범위 밖이라, 시연에서는 연결된 것으로만 표시해요.</span></div></div></div>`;
+  return head2+`
+  <div class="two" style="margin-top:12px">
+    <div class="box" style="animation:rise .4s ease-out"><div class="box-h">측정 일정 <span class="sub">현재 인원 기준 예상</span></div><div class="box-b">
+      <ol class="tl">${steps.map(([d,t,s,done],i)=>`<li class="${done?"done":""}" style="animation-delay:${i*90}ms"><span class="muted">${d}</span><b>${t}</b><span class="t2">${s}</span></li>`).join("")}</ol>
+      ${slow?`<div class="banner warn" style="margin:4px 0 0"><div>판단까지 12주가 넘어요. 비율을 20%로 올리거나, 쇼핑몰 전체 효과는 ‘이번 달 CRM 성과’로 확인하세요.</div></div>`:""}
+    </div></div>
+    <div class="box" style="animation:rise .5s ease-out"><div class="box-h">무엇을 비교하나요</div><div class="box-b" style="line-height:1.7">
+      <div><b>${g.name}</b> <span class="muted">· ${g.def}</span></div>
+      <div class="fn"><span class="lb">받는 그룹</span><span class="t2">메시지 발송, ${g.name} 측정</span></div>
+      <div class="fn"><span class="lb">대조군</span><span class="t2">이 오디언스 메시지만 받지 않음, 같은 지표 측정</span></div>
+      <div class="muted" style="margin-top:6px">두 그룹의 차이가 메시지가 만든 효과예요. 차이가 우연인지 확인될 때까지는 ‘판단 보류’로 보여 드려요.</div>
+    </div></div></div>`;
+}
+function connectCamp(id){const x=findAud(id);x.camp=true;G.done.add(7);S.toast="캠페인을 연결했어요(시연). 내일부터 매일 발송돼요.";draw();setTimeout(()=>{S.toast="";draw()},2400);}
+function skipTime(){ // 시연용: 6주 뒤 모습
+  const x=findAud(S.detail);if(!x||x.sent)return;const g=GOALS[x.goal],days=x.once?g.win-1:Math.max(7,Math.round(x.fill*.6));x.skipDays=days;
+  const hold=x.once?x.hold:Math.round(x.perDay*days),sent=x.once?x.send:Math.round(hold/x.rate*(1-x.rate));
+  Object.assign(x,{hold,sent,r1:+(g.base*1.15).toFixed(3),r2:g.base,clicks:Math.round(sent*g.base*.9),daily:x.dailyIn||0,skipped:true});
+  G.done.add(8);draw();
+}
+
+/* ===== 상시 대조군 설정 ===== */
+function openGC(){S.modal="gc";S.gcPick=GR_NEXT||GR;G.done.add(9);draw();}
+function mGC(){
+  const rates=[.03,.05,.10],rows=rates.map(r=>({r,...gStat(r)})),rec=(rows.find(x=>x.months<=3)||rows[rows.length-1]).r,cur=gStat(GR);
+  return `<div class="modal-bg" onclick="if(event.target===this){S.modal=null;draw()}"><div class="modal" style="width:620px">
+  <div class="mhd">상시 대조군</div><div class="mbd">
+    <div class="t2" style="line-height:1.6;margin-bottom:10px">어떤 마케팅 메시지도 받지 않는 고객 그룹이에요. 메시지를 받은 고객과 비교해 <b>CRM 전체가 만든 매출</b>을 재는 기준이에요. 행동이 한쪽으로 치우치지 않도록 분기마다 다시 뽑아요.</div>
+    <table class="tb" id="gcTable"><thead><tr><th>비율</th><th class="r">대조군</th><th class="r">월 운영 비용 (추정)</th><th>전체 효과 판단</th></tr></thead><tbody>
+    ${rows.map(x=>`<tr class="click" onclick="S.gcPick=${x.r};draw()" style="${S.gcPick===x.r?"background:var(--pri-bg)":""}">
+      <td><span class="radio" style="display:inline-block;vertical-align:-1px;margin-right:6px;${S.gcPick===x.r?"border:4px solid var(--pri)":""}"></span><b>${Math.round(x.r*100)}%</b>${x.r===GR?' <span class="muted">현재</span>':""}${x.r===rec?' <span class="tag g">권장</span>':""}</td>
+      <td class="r num">${fmt(x.cn)}명</td><td class="r num">약 ${won(x.cost)}</td><td>${x.months<=1?"매월":`약 ${x.months}개월마다`}</td></tr>`).join("")}</tbody></table>
+    <div class="sum" style="margin-top:10px;line-height:1.7">이번 달 <b>CRM이 만든 매출(추정)</b> ${cur.ok?"약 "+won(cur.inc):"판단 보류"} · 현재 <b>대조군 운영 비용(추정)</b> 약 ${won(cur.cost)}<br>
+      <span class="muted">운영 비용 = 대조군 인원 × (받은 고객 구매율 − 대조군 구매율) × 객단가. 이 고객들이 메시지를 받았다면 생겼을 구매를 추정한 값이에요. 비율을 올리면 판단은 빨라지지만 비용이 늘어요.</span></div>
+    <div class="muted" style="margin-top:8px">‘권장’은 분기(3개월) 안에 전체 효과를 판단할 수 있는 가장 작은 비율이에요. 바꾼 비율은 다음 재배정일(${NEXTQ_TXT})부터 적용돼요. 분기 중간에 바꾸면 이번 분기 비교가 흐트러지기 때문이에요.</div>
+  </div><div class="mft"><button class="btn" onclick="S.modal=null;draw()">닫기</button><button class="btn pri" ${S.gcPick===(GR_NEXT||GR)?"disabled":""} onclick="GR_NEXT=S.gcPick===GR?null:S.gcPick;S.modal=null;S.toast=GR_NEXT?'저장했어요. ${NEXTQ_TXT} 재배정부터 '+Math.round(GR_NEXT*100)+'%로 운영해요.':'현재 비율을 유지해요.';draw();setTimeout(()=>{S.toast='';draw()},2600)">저장</button></div></div></div>`;
+}
+
+/* ===== 만들기 ===== */
+function mTpl(){
+  return `<div class="modal-bg" onclick="if(event.target===this){S.modal=null;draw()}"><div class="modal">
+  <div class="mhd">어떤 지표를 올리려는 오디언스인가요?</div><div class="mbd"><div class="muted" style="margin-bottom:10px">목표를 고르면 조건과 성과를 판단할 지표가 함께 정해져요.</div>
+  <div class="tpls">${TPL.map(t=>`<button class="tpl" id="tpl-${t.id}" onclick="useTpl('${t.id}')"><b>${t.name}</b><span>${t.d}</span><span style="display:block;margin-top:6px;color:var(--pri)">목표 지표 · ${GOALS[t.goal].name}</span></button>`).join("")}
+  </div><button class="btn ghost" style="margin-top:10px;border:none;color:var(--t2);padding:0" onclick="useTpl(null)">목표 없이 직접 만들기 →</button></div>
+  <div class="mft"><button class="btn" onclick="S.modal=null;draw()">닫기</button></div></div></div>`;
+}
+function useTpl(id){
+  const t=TPL.find(x=>x.id===id);
+  Object.assign(S,{screen:"build",modal:null,menu:false,name:t?t.name:"새 오디언스",goal:t?t.goal:"conv",tpl:id,conds:t?t.c.map(([k,p])=>({k,p:{...p}})):[],exRecent:id!=="cart",holdRate:.10,confirmed:false,pop:false,newCond:-1});
+  {const C0=calc();S.holdRate=recRate(C0)||(C0.win?.05:.1);}
+  ["estN","sendN","f0","f1","f2","f3","f4"].forEach(k=>{delete NUM[k];delete BAR["b"+k];});
+  G.done.add(3);draw();
+}
+function ctrl(c,i){
+  const p=c.p,ni=f=>`<input type="number" value="${p[f]}" oninput="setP(${i},'${f}',+this.value)">`;
+  switch(c.k){
+    case"orders":return`<span>구매 횟수</span><span class="chips">${ORDER_CHIPS.map(([l,op,n])=>`<button class="chip ${p.op===op&&+p.n===n?"on":""}" onclick="setOrders(${i},'${op}',${n})">${l}</button>`).join("")}</span>`;
+    case"lastOrder":return`<span>마지막 구매가</span>${ni("a")}<span>~</span>${ni("b")}<span>일 전</span>`;
+    case"visit":return`<span>최근</span>${ni("n")}<span>일 안에 방문함</span>`;
+    case"cart":return`<span>최근</span>${ni("n")}<span>일 안에 장바구니에 담고 사지 않음</span>`;
+    case"joined":return`<span>가입한 지</span>${ni("a")}<span>~</span>${ni("b")}<span>일</span>`;
+    case"grade":return`<span>회원 등급이</span><select onchange="setP(${i},'v',this.value,1)">${["전체","실버 이상","골드 이상","VIP"].map(v=>`<option ${v===p.v?"selected":""}>${v}</option>`).join("")}</select>`;
+  }
+}
+function setOrders(i,op,n){
+  const was=!!conflict();S.conds[i].p.op=op;S.conds[i].p.n=n;S.confirmed=false;S.pop=false;G.done.add(4);
+  document.querySelectorAll(".rowc")[i].querySelectorAll(".chip").forEach((b,k)=>b.classList.toggle("on",ORDER_CHIPS[k][1]===op&&ORDER_CHIPS[k][2]===n));
+  was!==!!conflict()?draw():soft(i);
+}
+function setP(i,f,v,re){const was=!!conflict();S.conds[i].p[f]=v;S.confirmed=false;S.pop=false;G.done.add(4);(re||was!==!!conflict())?draw():soft(i);}
+function delC(i){S.conds.splice(i,1);S.confirmed=false;S.pop=false;Object.keys(NUM).filter(k=>k.startsWith("run")).forEach(k=>delete NUM[k]);draw();}
+function addC(k){if(!S.conds.some(c=>c.k===k)){S.conds.push({k,p:{...CAT[k].p}});S.newCond=S.conds.length-1;}S.menu=false;S.confirmed=false;S.pop=false;draw();S.newCond=-1;}
+function vBuild(){
+  const C=calc(),cf=C.cf;
+  const rows=S.conds.map((c,i)=>`${i?'<div class="conn">그리고</div>':""}<div class="rowc ${cf&&cf.keys.includes(c.k)?"bad":""} ${S.newCond===i?"new":""}">
+    <span class="kind">${CAT[c.k].g==="act"?"행동":"고객 정보"}</span>${ctrl(c,i)}
+    <span class="info">i<span class="tip"><b>계산 기준</b><br>${CAT[c.k].def}</span></span>
+    <span class="run" id="runwrap${i}"><span class="dslot" id="dslot${i}"></span>→ ${tw("run"+i,C.run[i],"명")}</span><button class="del" title="삭제" onclick="delC(${i})">✕</button></div>`).join("");
+  const menu=S.menu?`<div class="menu"><div class="mh">고객이 한 행동 (또는 하지 않은 행동)</div>${["orders","lastOrder","visit","cart"].map(k=>`<button onclick="addC('${k}')" ${S.conds.some(c=>c.k===k)?"disabled":""}>${CAT[k].name}</button>`).join("")}
+    <div class="mh">고객 정보</div>${["joined","grade"].map(k=>`<button onclick="addC('${k}')" ${S.conds.some(c=>c.k===k)?"disabled":""}>${CAT[k].name}</button>`).join("")}</div>`:"";
+  return `<div class="crumb"><a href="#" onclick="S.screen='list';draw();return false">오디언스</a> / 새 오디언스</div>
+  <div class="phead"><input class="namein" value="${S.name}" style="width:auto;field-sizing:content;min-width:6em;max-width:60%" oninput="S.name=this.value"><span class="tag">작성 중</span></div>
+  <div class="bwrap"><div style="display:flex;flex-direction:column;gap:12px">
+    <div class="box"><div class="box-h">목표</div><div class="box-b goalbox">이 오디언스의 성과는
+      <select onchange="S.goal=this.value;S.pop=false;S.confirmed=false;draw()">${Object.entries(GOALS).map(([k,g])=>`<option value="${k}" ${k===S.goal?"selected":""}>${g.name}</option>`).join("")}</select>
+      로 판단해요. <span class="info">i<span class="tip">${GOALS[S.goal].def}. 받은 그룹과 대조군을 이 지표로 비교해요.</span></span>
+      ${S.tpl?`<div class="why2"><b>기본값 근거</b> <span class="tag a">데모 데이터</span><br>${TPL.find(t=>t.id===S.tpl).why} 상품 구매 주기에 맞게 바꿔도 돼요.</div>`:""}</div></div>
+    <div class="box"><div class="box-h">포함할 고객 <span class="sub">모든 조건을 만족하는 고객(AND)</span></div><div class="box-b">
+      ${rows||'<div class="muted" style="padding:6px 0">조건이 없으면 전체 회원이 대상이에요.</div>'}
+      ${cf?`<div class="banner err" style="margin:10px 0 0;animation:rise .25s"><div>${cf.msg}</div></div>`:""}
+      <div class="addbar"><button class="btn sm" onclick="S.menu=!S.menu;draw()">+ 조건 추가</button>${menu}</div>
+      <div class="muted" style="margin-top:8px">조건 오른쪽 숫자는 그 조건까지 적용했을 때 남는 인원이에요.</div>
+    </div></div>
+    <div class="box"><div class="box-h">제외할 고객</div><div class="box-b">
+      <label class="chk"><input type="checkbox" ${S.exRecent?"checked":""} onchange="S.exRecent=this.checked;S.confirmed=false;S.pop=false;soft()"><span>최근 7일 안에 구매한 고객</span></label></div></div>
+  </div><aside class="rp" id="rp">${vPanel(C)}</aside></div>
+  <div class="box" id="cfmBox" style="margin-top:16px"><div class="box-h">이렇게 이해했어요 <span class="sub">저장 전 마지막 확인</span></div><div class="box-b">
+    <div class="cfm"><span class="k">누구에게</span><div class="sum" id="sumTxt">${sentence()}</div>
+      <span class="k">성과 판단</span><div class="sum" id="sumMeas">${measLine(C)}</div></div>
+    <label class="chk" id="confirmLbl" style="margin-top:8px"><input type="checkbox" ${S.confirmed?"checked":""} onchange="S.confirmed=this.checked;soft()"><span>제가 생각한 고객이 맞아요</span><span class="muted" id="finalN">· 최종 발송 예정 ${fmt(C.send)}명 · 대조군 ${fmt(C.hold)}명</span></label></div></div>
+  <div class="actionbar"><span class="muted" id="abInfo">${abInfo(C)}</span><span class="sp"></span><button class="btn" onclick="S.screen='list';draw()">취소</button><button class="btn pri" id="saveBtn" onclick="save(this)" ${canSave(C)?"":"disabled"}>저장</button></div>`;
+}
+const canSave=C=>!C.cf&&C.aud>0&&S.confirmed;
+const abInfo=C=>S.confirmed?"저장하면 목록에 ‘캠페인 연결 필요’ 상태로 추가돼요":"‘제가 생각한 고객이 맞아요’를 체크하면 저장할 수 있어요";
+function popBox(C){
+  const p=plan(C,S.holdRate),g=GOALS[S.goal],pct=Math.round(S.holdRate*100);
+  if(p.once)return `<div class="pop" id="pop"><button class="px" onclick="S.pop=false;soft()">✕</button><b>대조군 ${pct}%</b><br>
+    이번 발송에서 <b>${fmt(p.h)}명</b>에게는 보내지 않고, ${g.win}일 뒤 ${g.name}을 비교해요. 예상 판단일은 <b>${day(1+g.win)}</b>이에요.
+    ${!p.rec?`<div class="pw">대조군이 1,000명보다 적어 결과가 우연인지 가리기 어려울 수 있어요.</div>`:""}</div>`;
+  const slow=p.judge>P.slowDays;
+  return `<div class="pop" id="pop"><button class="px" onclick="S.pop=false;soft()">✕</button><b>대조군 ${pct}%</b><br>
+    매일 새로 들어오는 고객 중 <b>하루 약 ${fmt(p.perDay)}명</b>은 이 메시지를 받지 않아요.<br>
+    대조군 1,000명은 <b>${day(1+p.fill)}</b>쯤 채워지고, ${g.win}일 측정을 거쳐 <b>${day(1+p.judge)}</b>쯤 ${g.name}로 계속·중단을 판단할 수 있어요.
+    ${slow?`<div class="pw">판단까지 12주가 넘어요. ${pct<20&&plan(C,.2).judge<=P.slowDays?`20%로 올리면 약 ${dur(plan(C,.2).judge)}로 줄어요.`:"이 오디언스만으로는 판단이 오래 걸려요. 쇼핑몰 전체 효과는 목록 위 ‘이번 달 CRM 성과’에서 확인하세요."}</div>`:""}</div>`;
+}
+function vPanel(C){
+  const pct=C.total?C.aud/C.total:0;let warn="";
+  if(!C.aud&&!C.cf&&S.conds.length){let w=0,wi=0,prev=C.total;C.run.forEach((v,i)=>{const d=prev?1-v/prev:0;if(d>w){w=d;wi=i}prev=v;});warn=`<div class="banner warn" style="margin:8px 0 0;animation:rise .25s"><div>대상자가 0명이에요. ‘${CAT[S.conds[wi].k].name}’ 조건에서 가장 많이 줄어요.</div></div>`;}
+  else if(pct>=P.wide)warn=`<div class="banner warn" style="margin:8px 0 0;animation:rise .25s"><div>전체 회원의 ${Math.round(pct*100)}%가 포함됐어요. 의도한 범위가 맞는지 확인해 주세요.</div></div>`;
+  const base=C.aud||1;
+  const fr=(id,lb,v,prev,why,cls="")=>`<div class="fn ${cls}"><span class="lb">${lb}</span>${tw(id,v)}${prev!=null&&prev-v>0?`<span class="dv">−${fmt(prev-v)} · ${why}</span>`:""}<div class="fbar"><i id="b${id}" data-bw="${(v/base*100).toFixed(1)}"></i></div></div>`;
+  const rec=recRate(C);
+  const opts=RATE_OPTS.map(rt=>{const p=plan(C,rt),on=S.holdRate===rt,dis=p.once&&!p.ok;
+    const right=p.once?(p.ok?`<span class="tag ${rt===rec?"g":"a"}">${rt===rec?"권장":"가능"}</span>`:`<span class="tag">불가 · 300명 미만</span>`):`<span class="num t2">${rt===rec?'<span class="tag g" style="margin-right:6px">권장</span>':""}판단까지 약 ${dur(p.judge)}</span>`;
+    const mid=(p.once?`대조군 ${fmt(p.h)}명`:`하루 약 ${fmt(p.perDay)}명 안 받음`);
+    return `<div class="opt ${on?"on":""} ${dis?"dis":""}" id="opt${rt*100}" ${dis?"":`onclick="pickRate(${rt})"`}><span class="radio"></span><b>${rt*100}%</b><span>${mid}</span>${right}</div>${on&&S.pop?popBox(C):""}`;}).join("");
+  return `<div class="box" id="estBox"><div class="box-h">예상 대상<span class="sp" style="flex:1"></span><span class="info">i<span class="tip">목록의 숫자는 하루 한 번 갱신돼요. 실제 발송 대상은 발송 직전에 최신 데이터로 다시 계산해요.</span></span></div><div class="box-b">
+    <div class="bignum">${tw("estN",C.aud)}<span style="font-size:14px;font-weight:500">명</span></div><div class="muted">전체 회원의 ${(pct*100).toFixed(1)}% · ${BASIS}</div>${warn}</div></div>
+  <div class="box"><div class="box-h">보낼 고객</div><div class="box-b">
+    ${fr("f0","대상자",C.aud)}
+    ${fr("f1","보낼 수 있는 고객",C.reach,C.aud,"광고 수신 미동의·연락처 없음")}
+    ${fr("f2","상시 대조군 제외",C.eligible,C.reach,`회원의 ${GR*100}%는 모든 마케팅 제외`)}
+    ${fr("f3","이 오디언스 대조군 제외",C.send,C.eligible,`무작위 ${S.holdRate*100}%`)}
+    ${fr("f4","보낼 고객",C.send,null,"","final")}
+    <div class="muted" style="margin-top:6px">21~08시 발송은 야간 수신 동의 고객에게만 나가요.</div></div></div>
+  <div class="box" id="holdBox"><div class="box-h">성과 측정 <span class="sub">${GOALS[S.goal].name}로 비교</span></div><div class="box-b">
+    <div class="muted" style="margin-bottom:8px">${C.win?`이 오디언스에는 매일 새 고객이 약 ${fmt(C.dailyElig)}명 들어와요. 대조군이 ${fmt(P.recHold)}명 쌓이면 ${GOALS[S.goal].name}로 효과를 판단해요.`:`기간 조건이 없어 한 번 보내는 오디언스로 보고, 이번 발송에서 일부에게 보내지 않고 비교해요.`}</div>
+    ${opts}
+    ${rec?`<div class="muted" style="margin-top:6px">‘권장’은 ${C.win?"12주 안에 판단할 수 있는":"대조군이 1,000명 이상 되는"} 가장 작은 비율이에요. 대조군이 클수록 판단은 빨라지지만 받지 않는 고객이 늘어요.</div>`
+      :C.win?`<div class="banner warn" style="margin:8px 0 0"><div>어떤 비율로도 판단까지 12주가 넘어요. 이 오디언스는 <b>상시 대조군(전체 성과)</b>으로 판단하는 걸 권장해요. 비율은 비용이 가장 적은 5%로 두세요.</div></div>`
+      :`<div class="muted" style="margin-top:6px">어느 비율도 대조군 1,000명에 못 미쳐요. 결과는 ‘판단 보류’로 나올 가능성이 커요.</div>`}</div></div>`;
+}
+function pickRate(rt){S.holdRate=rt;S.pop=true;S.confirmed=false;G.done.add(5);soft();const p=$("#pop");if(p)p.scrollIntoView({block:"nearest",behavior:"smooth"});}
+function soft(changed){
+  const C=calc(),prevRun=changed!=null?NUM["run"+changed]:null;
+  $("#rp").innerHTML=vPanel(C);$("#sumTxt").innerHTML=sentence();const sm=$("#sumMeas");if(sm)sm.textContent=measLine(C);$("#abInfo").textContent=abInfo(C);
+  S.conds.forEach((c,i)=>{const e=$("#run"+i);if(e)e.dataset.tw=C.run[i];});
+  if(changed!=null&&prevRun!=null){const d=C.run[changed]-prevRun,slot=$("#dslot"+changed);
+    if(d&&slot){slot.innerHTML=`<span class="delta ${d<0?"dn":"up"}">${d>0?"+":"−"}${fmt(Math.abs(d))}</span>`;}}
+  const fn=$("#finalN");if(fn)fn.textContent=`· 최종 발송 예정 ${fmt(C.send)}명 · 대조군 ${fmt(C.hold)}명`;
+  const cb=document.querySelector("#confirmLbl input");if(cb)cb.checked=S.confirmed;
+  $("#saveBtn").disabled=!canSave(C);tweenAll();drawGuide();
+}
+function save(btn){
+  btn.classList.add("loading");btn.textContent="저장 중…";
+  setTimeout(()=>{
+    const C=calc(),p=plan(C,S.holdRate),id="m"+Date.now();
+    S.mine.unshift({id,mine:true,name:S.name||"새 오디언스",goal:S.goal,n:C.aud,d:md(TODAY),rate:S.holdRate,
+      once:p.once,send:C.send,hold:C.hold,perDay:p.perDay||0,fill:p.fill||0,dailyIn:C.win?C.aud/C.win:0,sent:0});
+    Object.assign(S,{screen:"list",toast:"저장했어요. 캠페인에 연결하면 첫 발송부터 대조군이 쌓여요.",newRow:id});G.done.add(6);draw();
+    setTimeout(()=>{S.toast="";draw();},2600);
+  },550);
+}
+
+/* ===== 그리기 ===== */
+function draw(){
+  $("#syncState").textContent=sync()==="done"?"데이터 연동 정상 · "+BASIS:"데이터 미연동";
+  const key=S.screen+"|"+S.detail+"|"+size(),sameScreen=draw.k===key;draw.k=key;
+  $("#main").classList.toggle("noanim",sameScreen);
+  $("#main").innerHTML=S.screen==="detail"?vDetail():S.screen==="build"?vBuild():vList();
+  $("#layer").innerHTML=(S.modal==="tpl"?mTpl():S.modal==="gc"?mGC():S.modal==="stop"?mStop():"")+(S.toast?`<div class="toast">${S.toast}</div>`:"");
+  const sameModal=S.modal&&draw.m===S.modal;draw.m=S.modal;
+  if(sameModal)document.querySelectorAll("#layer .modal-bg,#layer .modal").forEach(e=>e.style.animation="none");
+  if(S.toast&&draw.t===S.toast){const t=document.querySelector(".toast");if(t)t.style.animation="none";}draw.t=S.toast;
+  tweenAll();drawGuide();
+}
+const STEPS=[["오디언스 하나 눌러 결과 보기",[2]],["결과에 맞는 다음 조치 눌러 보기",[10]],["‘+ 새 오디언스’에서 목표 고르기",[3]],["조건과 대조군 비율 바꿔 보기",[4,5]],["확인 체크 후 저장",[6]],["캠페인 연결 후 시간 건너뛰기",[7,8]],["‘상시 대조군 설정’ 비교하기",[9]]];
+const sDone=i=>STEPS[i][1].every(k=>G.done.has(k)),toStep=k=>STEPS.findIndex(x=>x[1].includes(k));
+function guideNow(){
+  if(sync()==="none")return["데이터가 연결되지 않아 막힌 화면이에요. ‘상황 바꿔 보기’에서 데이터 연동을 ‘완료’로 바꾸면 돌아와요.",null];
+  if(S.modal==="tpl")return["목표를 고르면 조건과 <b>목표 지표</b>가 함께 정해져요. <b>‘두 번째 구매 유도’</b>를 눌러 보세요.","#tpl-re",3];
+  if(S.screen==="detail"){const x=findAud(S.detail);
+    if(x&&x.mine&&!x.camp)return["오디언스는 ‘누구에게’까지만 정해요. <b>‘이 오디언스로 캠페인 만들기’</b>를 눌러 발송을 연결하세요.","#campBtn",7];
+    if(x&&x.mine&&!x.sent)return[`저장한 오디언스는 첫 발송 전이라 결과 대신 <b>측정 일정</b>을 보여 줘요.<br><button onclick="skipTime()" style="margin-top:6px;background:#3b5bdb;border:none;color:#fff;border-radius:4px;padding:4px 8px;font-size:11.5px">시간 건너뛰기 · 중간 결과 보기</button>`,null,8];
+    if(x&&x.skipped)return[`약 ${dur(x.skipDays)} 뒤 모습이에요. 대조군이 아직 1,000명에 못 미쳐 결론 대신 <b>판단 보류</b>와 남은 기간을 보여 줘요. <b>← 목록</b>으로 돌아가세요.`,"#backBtn"];
+    return G.done.has(10)?["조치에 따라 목록의 상태도 바뀌어요. <b>← 목록</b>을 눌러 다른 오디언스도 보세요.","#backBtn"]:["판단 결과마다 <b>다음 조치 버튼</b>이 있어요. 눌러 보세요. 효과 확인이면 대조군 줄이기, 효과 미확인이면 측정 연장이 먼저예요.","#vact",10];}
+  if(S.screen==="list"){
+    if(!G.done.has(2))return["맨 위 <b>‘CRM이 만든 매출’</b>은 대표가 보는 숫자예요. 아래 표에서 <b>‘장바구니 이탈 3일’</b>을 눌러 결과를 보세요.",size()==="mid"?"#row-a1":"#row-b1",2];
+    if(!G.done.has(6))return["<b>‘+ 새 오디언스’</b>를 눌러 직접 만들어 보세요.","#newBtn",3];
+    if(!G.done.has(7)&&S.mine[0])return["저장한 오디언스가 맨 위에 생겼어요. 아직 ‘캠페인 연결 필요’ 상태예요. 눌러서 들어가 보세요.","#row-"+S.mine[0].id,7];
+    if(!G.done.has(9))return["위 <b>‘상시 대조군 설정’</b>을 눌러 비율별 운영 비용과 판단 주기를 비교해 보세요.","#gcBtn",9];
+    if(!G.done.has(10))return["<b>‘장바구니 이탈 3일’</b>을 다시 눌러 결과 화면의 <b>다음 조치 버튼</b>을 눌러 보세요.",size()==="mid"?"#row-a1":"#row-b1",10];
+    return["끝까지 보셨어요. ‘상황 바꿔 보기’에서 회원 20,000명 쇼핑몰도 확인해 보세요.",null];
+  }
+  const C=calc();
+  if(C.cf)return["서로 맞지 않는 조건이라 저장이 막혀 있어요. 빨간 조건 하나를 <b>✕</b>로 지우면 풀려요.",".rowc.bad .del",4];
+  if(!G.done.has(4))return["‘구매 횟수’ 칩을 눌러 보거나 기간 숫자를 바꿔 보세요. 바뀐 인원이 조건 옆과 오른쪽 패널에 바로 보여요.",".rowc",4];
+  if(!G.done.has(5))return["오른쪽 <b>‘성과 측정’</b>에서 <b>권장</b> 비율과 다른 비율을 눌러 비교해 보세요. 안 받는 고객 수와 판단 예상일이 바로 나와요.","#holdBox",5];
+  if(!S.confirmed)return["맨 아래 <b>‘이렇게 이해했어요’</b>에서 대상과 성과 판단 방식을 읽고 <b>‘제가 생각한 고객이 맞아요’</b>를 체크하세요. 비율을 다시 바꾸면 체크도 풀려요.","#confirmLbl",6];
+  return["<b>‘저장’</b>을 누르세요.","#saveBtn",6];
+}
+function drawGuide(){
+  if(S.screen==="list"&&sync()==="done")G.done.add(1);
+  const g=$("#guide");g.classList.toggle("min",G.min);$("#gMin").textContent=G.min?"펼치기":"접기";
+  const [t,sel,st]=guideNow();
+  const si=st?toStep(st):-1,cur=si>=0&&!sDone(si)?si:STEPS.findIndex((_,i)=>!sDone(i)),n=STEPS.filter((_,i)=>sDone(i)).length,all=n===STEPS.length;
+  $("#gCnt").textContent=`${n}/${STEPS.length} 완료`;$("#gBar").style.width=`${n/STEPS.length*100}%`;
+  $("#gNow").innerHTML=`<span class="lbl">${all?"모두 봤어요":"지금 할 일"}</span>${t}`;
+  $("#gSteps").innerHTML=STEPS.map((s,i)=>{const d=sDone(i);return `<li class="${d?"done":i===cur?"cur":""}"><span class="mk">${d?"✓":i+1}</span><span>${s[0]}</span></li>`;}).join("");
+  document.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));
+  if(sel){const e=document.querySelector(sel);if(e)e.classList.add("hl");}
+}
+function onDemo(){S.screen="list";S.modal=null;S.mine=[];S.newRow=null;GR_NEXT=null;for(const k in NUM)delete NUM[k];draw();}
+function scene(k){
+  $("#dSync").value="done";
+  if(k==="reset"){$("#dSize").value="mid";G.done.clear();GR_NEXT=null;[...SAVED.mid,...SAVED.small].forEach(x=>{delete x.act;if(x._o){Object.assign(x,x._o);delete x._o;}});Object.assign(S,{screen:"list",modal:null,mine:[],newRow:null});return draw();}
+  if(k==="srm"){$("#dSize").value="mid";const a=SAVED.mid[0];if(!a._o)a._o={sent:a.sent,hold:a.hold};a.hold=1500;a.sent=18000;delete a.act;S.mine=[];openDetail("a1");return;}
+  useTpl("first");addC("lastOrder");
+}
+$("#navAud").addEventListener("click",e=>{e.preventDefault();S.screen="list";S.modal=null;draw();});
+$("#navGC").addEventListener("click",e=>{e.preventDefault();openGC();});
+draw();
+</script>
+</body>
+</html>
